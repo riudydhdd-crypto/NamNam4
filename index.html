@@ -231,7 +231,7 @@
 
             const res = await fetch(GH_API, {
                 method: 'PUT',
-                headers: { 'Authorization': 'token ' + token, 'Content-Type': 'application/json' },
+                headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
                 body: JSON.stringify(body)
             });
             if (res.ok) {
@@ -239,7 +239,7 @@
                 fileSha = result.content.sha;
                 return true;
             } else {
-                alert("فشل الحفظ! تأكدي من صحة مفتاح GitHub وأن المستودع اسمه NamNam4.");
+                alert("فشل الحفظ! تأكدي من صحة مفتاح GitHub وأن صلاحية repo مفعلة.");
                 return false;
             }
         }
