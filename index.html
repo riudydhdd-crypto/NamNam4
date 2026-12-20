@@ -3,389 +3,476 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nam Nam Store | نام نام للميكب والبرفيوم</title>
+    <title>Nam Nam 🌸</title>
     <style>
         :root {
             --primary: #d81b60;
-            --primary-dark: #ad1457;
+            --primary-light: #fce4ec;
             --bg: #fff5f8;
-            --card-bg: #ffffff;
+            --card: #ffffff;
             --text: #333333;
         }
-        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { margin: 0; background-color: var(--bg); color: var(--text); padding-bottom: 80px; }
-        
-        /* الهيدر */
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 85px; }
+
         header {
-            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            background: linear-gradient(135deg, #e91e63, #ad1457);
             color: white;
-            padding: 20px;
             text-align: center;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 20px 15px;
             user-select: none;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
         }
         header h1 { margin: 0; font-size: 28px; cursor: pointer; display: inline-block; }
-        header p { margin: 5px 0 0; font-size: 14px; opacity: 0.9; }
+        header p { margin: 6px 0 0; font-size: 13px; opacity: 0.95; }
 
-        /* أزرار الأقسام */
         .categories {
             display: flex;
             justify-content: center;
             gap: 10px;
-            padding: 15px;
-            flex-wrap: wrap;
+            padding: 14px;
             background: white;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            flex-wrap: wrap;
         }
         .cat-btn {
-            border: 1px solid var(--primary);
+            border: 1.5px solid var(--primary);
             background: white;
             color: var(--primary);
-            padding: 8px 18px;
+            padding: 7px 18px;
             border-radius: 20px;
-            cursor: pointer;
             font-weight: bold;
-            transition: 0.3s;
+            cursor: pointer;
+            transition: 0.2s;
         }
-        .cat-btn.active, .cat-btn:hover {
+        .cat-btn.active, .cat-btn:hover { background: var(--primary); color: white; }
+
+        .container { max-width: 1100px; margin: 20px auto; padding: 0 15px; }
+
+        #admin-panel {
+            display: none;
+            background: white;
+            border: 2px dashed var(--primary);
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+        .admin-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 14px; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .btn-save {
             background: var(--primary);
             color: white;
+            border: none;
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 8px;
         }
+        .admin-list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+        .btn-del { background: #e53935; color: white; border: none; padding: 5px 10px; border-radius: 6px; cursor: pointer; }
 
-        /* شبكة المنتجات */
-        .container { max-width: 1100px; margin: 20px auto; padding: 0 15px; }
-        .products-grid {
+        .section-title { text-align: center; color: var(--primary); margin-bottom: 20px; }
+        .grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-            gap: 20px;
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 18px;
         }
-        .product-card {
-            background: var(--card-bg);
-            border-radius: 12px;
+        .card {
+            background: var(--card);
+            border-radius: 14px;
             overflow: hidden;
             box-shadow: 0 4px 12px rgba(0,0,0,0.06);
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            transition: transform 0.2s;
         }
-        .product-card:hover { transform: translateY(-4px); }
-        .product-img {
-            width: 100%;
-            height: 200px;
-            object-fit: cover;
-            background-color: #fce4ec;
-        }
-        .product-info { padding: 15px; text-align: center; }
-        .product-cat {
-            font-size: 12px;
+        .card img { width: 100%; height: 210px; object-fit: cover; background: var(--primary-light); }
+        .card-body { padding: 14px; text-align: center; }
+        .badge {
+            background: var(--primary-light);
             color: var(--primary);
-            background: #fce4ec;
             padding: 3px 10px;
-            border-radius: 10px;
-            display: inline-block;
-            margin-bottom: 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
         }
-        .product-title { margin: 5px 0; font-size: 17px; }
-        .product-price { font-size: 18px; font-weight: bold; color: #2e7d32; margin: 10px 0; }
-        .add-btn {
+        .card-title { margin: 8px 0 4px; font-size: 17px; }
+        .card-desc { font-size: 13px; color: #666; margin: 4px 0 10px; }
+        .prices { margin: 8px 0; }
+        .price-now { font-size: 18px; font-weight: bold; color: #2e7d32; }
+        .price-old { font-size: 14px; color: #999; text-decoration: line-through; margin-right: 6px; }
+        .shades-select {
+            width: 100%;
+            padding: 7px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+        .btn-add {
             background: var(--primary);
             color: white;
             border: none;
             width: 100%;
             padding: 10px;
             border-radius: 8px;
-            font-size: 15px;
-            cursor: pointer;
             font-weight: bold;
+            cursor: pointer;
         }
-        .add-btn:hover { background: var(--primary-dark); }
 
-        /* سلة المشتريات العائمة */
+        footer { text-align: center; padding: 25px 15px; color: #666; font-size: 14px; }
         .cart-bar {
             position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
+            bottom: 0; left: 0; right: 0;
             background: #222;
             color: white;
-            padding: 15px 20px;
+            padding: 14px 18px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            z-index: 100;
+            z-index: 99;
         }
-        .whatsapp-btn {
-            background: #25d366;
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 8px;
-            font-weight: bold;
-            cursor: pointer;
-            text-decoration: none;
-        }
-
-        /* لوحة الإدارة المخفية */
-        #admin-panel {
-            display: none; /* مخفية تماماً في الوضع العادي */
-            background: #fff;
-            border: 2px dashed var(--primary);
-            border-radius: 12px;
-            padding: 20px;
-            margin: 20px auto;
-            max-width: 800px;
-        }
-        .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
-        .form-group { margin-bottom: 12px; }
-        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
-        .form-group input, .form-group select {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid #ccc;
-            border-radius: 8px;
-        }
-        .admin-btn {
-            background: #1976d2;
+        .btn-order {
+            background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
             color: white;
             border: none;
             padding: 10px 18px;
             border-radius: 8px;
-            cursor: pointer;
             font-weight: bold;
-            margin-top: 5px;
+            cursor: pointer;
         }
-        .export-box {
-            background: #f4f4f4;
-            padding: 15px;
-            border-radius: 8px;
-            margin-top: 20px;
-            border: 1px solid #ddd;
-        }
-        textarea { width: 100%; height: 100px; margin-top: 10px; direction: ltr; font-family: monospace; }
-        .admin-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 8px;
-            border-bottom: 1px solid #eee;
-        }
-        .del-btn { background: #e53935; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; }
     </style>
 </head>
 <body>
 
     <header>
-        <h1 id="store-logo" title="Nam Nam">✨ Nam Nam Store ✨</h1>
-        <p>أجمل منتجات الميكب والبرفيوم بأفضل الأسعار</p>
+        <h1 id="secret-logo">Nam Nam 🌸</h1>
+        <p>🚚 التسليم خلال 3 - 5 أيام عمل • الدفع عند الاستلام</p>
     </header>
 
-    <!-- أزرار الأقسام -->
     <div class="categories">
-        <button class="cat-btn active" onclick="filterProducts('all', this)">الكل</button>
-        <button class="cat-btn" onclick="filterProducts('ميكب', this)">💄 ميكب</button>
-        <button class="cat-btn" onclick="filterProducts('برفيوم', this)">🌸 برفيوم</button>
+        <button class="cat-btn active" onclick="setFilter('all', this)">الكل</button>
+        <button class="cat-btn" onclick="setFilter('ميكب', this)">💄 ميكب</button>
+        <button class="cat-btn" onclick="setFilter('برفيوم', this)">🌸 برفيوم</button>
     </div>
 
-    <!-- لوحة الإدارة المخفية -->
-    <div id="admin-panel" class="container">
-        <div class="admin-header">
-            <h2 style="margin:0; color: var(--primary);">⚙️ إدارة منتجات المتجر</h2>
-            <button onclick="document.getElementById('admin-panel').style.display='none'" style="background:#777; color:white; border:none; padding:6px 12px; border-radius:6px; cursor:pointer;">إغلاق الإدارة</button>
-        </div>
-
-        <div class="form-group">
-            <label>اسم المنتج:</label>
-            <input type="text" id="p-name" placeholder="مثال: برفيوم فانيليا 100 مل أو روج مط">
-        </div>
-        <div class="form-group">
-            <label>القسم:</label>
-            <select id="p-cat">
-                <option value="ميكب">ميكب</option>
-                <option value="برفيوم">برفيوم</option>
-            </select>
-        </div>
-        <div class="form-group">
-            <label>السعر (بالجنيه):</label>
-            <input type="number" id="p-price" placeholder="مثال: 150">
-        </div>
-        <div class="form-group">
-            <label>رابط الصورة (اختياري):</label>
-            <input type="text" id="p-img" placeholder="ضعي رابط الصورة هنا أو اتركيه فارغاً لصورة افتراضية">
-        </div>
-        <button class="admin-btn" onclick="addNewProduct()">➕ إضافة المنتج للمعاينة</button>
-
-        <h3 style="margin-top:20px;">المنتجات الحالية (للحذف):</h3>
-        <div id="admin-products-list"></div>
-
-        <!-- أداة حفظ التعديلات للجميع -->
-        <div class="export-box">
-            <strong>📢 خطوة مهمة لكي تظهر التعديلات عند كل الزبائن:</strong>
-            <p style="font-size:13px; margin:5px 0;">بعد إضافة أو حذف المنتجات، اضغطي على الزر بالأسفل لنسخ كود المنتجات الجديد، ثم استبدلي به قائمة المنتجات في ملف <code>index.html</code> على GitHub.</p>
-            <button class="admin-btn" style="background:#2e7d32;" onclick="generateCode()">📋 توليد ونسخ كود المنتجات المحدث</button>
-            <textarea id="code-output" readonly placeholder="سيظهر الكود هنا بعد الضغط على الزر..."></textarea>
-        </div>
-    </div>
-
-    <!-- عرض المنتجات -->
     <div class="container">
-        <div class="products-grid" id="products-grid"></div>
+        <div id="admin-panel">
+            <div class="admin-top">
+                <h3 style="margin:0; color:var(--primary);">⚙️ إدارة المتجر السرية</h3>
+                <button onclick="document.getElementById('admin-panel').style.display='none'" style="background:#666;color:#fff;border:none;padding:6px 12px;border-radius:6px;cursor:pointer;">إغلاق</button>
+            </div>
+
+            <div class="form-group">
+                <label>مفتاح GitHub (Token):</label>
+                <input type="password" id="gh-token" placeholder="ghp_xxxxxxxxxxxx">
+            </div>
+            <div class="form-group">
+                <label>اسم المنتج:</label>
+                <input type="text" id="p-name" placeholder="مثال: برفيوم فانيليا أو روج مط">
+            </div>
+            <div class="form-group">
+                <label>القسم:</label>
+                <select id="p-cat">
+                    <option value="ميكب">ميكب</option>
+                    <option value="برفيوم">برفيوم</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>السعر (ج.م):</label>
+                <input type="number" id="p-price" placeholder="530">
+            </div>
+            <div class="form-group">
+                <label>السعر القديم (اختياري):</label>
+                <input type="number" id="p-old-price" placeholder="600">
+            </div>
+            <div class="form-group">
+                <label>الوصف (اختياري):</label>
+                <textarea id="p-desc" rows="2" placeholder="وصف مختصر للمنتج..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>الدرجات أو الأحجام (افصلي بفاصلة - اختياري):</label>
+                <input type="text" id="p-shades" placeholder="مثال: درجة 01, درجة 02 أو 50 مل, 100 مل">
+            </div>
+            <div class="form-group">
+                <label>صورة المنتج:</label>
+                <input type="file" id="p-img-file" accept="image/*">
+            </div>
+
+            <button class="btn-save" id="save-btn" onclick="saveProductToGitHub()">💾 حفظ ونشر المنتج في المتجر</button>
+
+            <h4 style="margin-top:20px;">المنتجات المنشورة حالياً:</h4>
+            <div id="admin-products"></div>
+        </div>
+
+        <h2 class="section-title">🌸 منتجات المتجر</h2>
+        <div class="grid" id="products-grid">
+            <p style="text-align:center; grid-column:1/-1;">جاري تحميل المنتجات...</p>
+        </div>
     </div>
 
-    <!-- شريط السلة والطلب عبر واتساب -->
+    <footer>
+        <strong>Nam Nam 🌸</strong><br>
+        🚚 التسليم خلال 3 - 5 أيام عمل • الدفع عند الاستلام
+    </footer>
+
     <div class="cart-bar">
-        <div>
-            🛒 السلة: <span id="cart-count">0</span> منتجات | الإجمالي: <span id="cart-total">0</span> ج.م
-        </div>
-        <button class="whatsapp-btn" onclick="orderWhatsApp()">اطلب الآن واتساب 💬</button>
+        <div>🛒 السلة (<span id="cart-count">0</span>) | الإجمالي: <span id="cart-total">0</span> ج.م</div>
+        <button class="btn-order" onclick="sendInstagram()">إتمام الطلب 🛍️</button>
     </div>
 
     <script>
-        // ==========================================
-        // 1. رقم الواتساب الخاص باستقبال الطلبات (اكتبي رقمك بصيغة 2010...)
-        // ==========================================
-        const WHATSAPP_NUMBER = "201000000000";
+        const OWNER = "riudydhdd-crypto";
+        const REPO = "NamNam4";
+        const FILE_PATH = "products.json";
+        
+        // ⚠️ اكتبي يوزر حسابك على إنستجرام هنا بدون علامة @
+        const INSTAGRAM_USERNAME = "namnam.store";
 
-        // ==========================================
-        // 2. قائمة المنتجات الأساسية (تظهر لكل الناس)
-        // ==========================================
-        let products = [
-            { id: 1, name: "هايلايتر سائل لامع", category: "ميكب", price: 120, img: "https://unsplash.com" },
-            { id: 2, name: "روج مط ثابت 24 ساعة", category: "ميكب", price: 95, img: "https://unsplash.com" },
-            { id: 3, name: "برفيوم سويت فانيليا 100 مل", category: "برفيوم", price: 250, img: "https://unsplash.com" },
-            { id: 4, name: "برفيوم زهور فرنسي هادئ", category: "برفيوم", price: 280, img: "https://unsplash.com" }
-        ];
-
+        let products = [];
         let cart = [];
-        let currentFilter = 'all';
+        let currentFilter = "all";
 
-        // ==========================================
-        // 3. طريقة فتح الإدارة المخفية (5 ضغطات على اسم المتجر)
-        // ==========================================
-        let clickCount = 0;
-        let clickTimer;
-        document.getElementById('store-logo').addEventListener('click', () => {
-            clickCount++;
-            clearTimeout(clickTimer);
-            if (clickCount >= 5) {
-                document.getElementById('admin-panel').style.display = 'block';
+        // فتح الإدارة المخفية بـ 5 ضغطات على الاسم
+        let taps = 0, tapTimer;
+        document.getElementById("secret-logo").addEventListener("click", () => {
+            taps++;
+            clearTimeout(tapTimer);
+            if (taps >= 5) {
+                document.getElementById("admin-panel").style.display = "block";
+                const savedToken = localStorage.getItem("gh_token");
+                if (savedToken) document.getElementById("gh-token").value = savedToken;
                 renderAdminList();
-                clickCount = 0;
-                alert("تم فتح لوحة إدارة المتجر السرية!");
+                taps = 0;
             }
-            clickTimer = setTimeout(() => { clickCount = 0; }, 1500);
+            tapTimer = setTimeout(() => taps = 0, 1500);
         });
 
-        // عرض المنتجات للزبائن
+        // جلب المنتجات من الرابط المباشر لـ GitHub ليظهر التحديث عند كل الناس فوراً
+        async function loadProducts() {
+            try {
+                const rawUrl = `https://githubusercontent.com{OWNER}/${REPO}/main/${FILE_PATH}?nocache=${Date.now()}`;
+                const res = await fetch(rawUrl, { cache: "no-store" });
+                if (res.ok) {
+                    products = await res.json();
+                }
+            } catch (e) {
+                console.error(e);
+            }
+            renderProducts();
+            renderAdminList();
+        }
+
+        function setFilter(cat, btn) {
+            currentFilter = cat;
+            document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            renderProducts();
+        }
+
         function renderProducts() {
-            const grid = document.getElementById('products-grid');
-            grid.innerHTML = '';
-            const filtered = currentFilter === 'all' ? products : products.filter(p => p.category === currentFilter);
-            
-            filtered.forEach(p => {
-                const fallbackImg = p.category === 'برفيوم' 
-                    ? 'https://unsplash.com' 
-                    : 'https://unsplash.com';
-                
-                grid.innerHTML += `
-                    <div class="product-card">
-                        <img src="${p.img || fallbackImg}" class="product-img" alt="${p.name}">
-                        <div class="product-info">
-                            <span class="product-cat">${p.category}</span>
-                            <h3 class="product-title">${p.name}</h3>
-                            <div class="product-price">${p.price} ج.م</div>
-                            <button class="add-btn" onclick="addToCart(${p.id})">أضف للسلة 🛍️</button>
+            const grid = document.getElementById("products-grid");
+            const list = currentFilter === "all" ? products : products.filter(p => p.category === currentFilter);
+            if (list.length === 0) {
+                grid.innerHTML = `<p style="text-align:center; grid-column:1/-1; color:#777;">لا توجد منتجات في هذا القسم حالياً.</p>`;
+                return;
+            }
+            const defaultImg = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='300' height='200'><rect width='100%' height='100%' fill='%23fce4ec'/><text x='50%' y='50%' font-size='22' fill='%23d81b60' text-anchor='middle' dy='.3em'>Nam Nam 🌸</text></svg>";
+            grid.innerHTML = list.map(p => {
+                const shadesHtml = p.shades && p.shades.length > 0
+                    ? `<select id="shade-${p.id}" class="shades-select">${p.shades.map(s => `<option value="${s}">${s}</option>`).join("")}</select>`
+                    : "";
+                return `
+                    <div class="card">
+                        <img src="${p.image || defaultImg}" alt="${p.name}">
+                        <div class="card-body">
+                            <span class="badge">${p.category || 'ميكب'}</span>
+                            <h3 class="card-title">${p.name}</h3>
+                            ${p.desc ? `<p class="card-desc">${p.desc}</p>` : ""}
+                            <div class="prices">
+                                <span class="price-now">${p.price} ج.م</span>
+                                ${p.oldPrice ? `<span class="price-old">${p.oldPrice} ج.م</span>` : ""}
+                            </div>
+                            ${shadesHtml}
+                            <button class="btn-add" onclick="addToCart(${p.id})">أضف للسلة 🛍️</button>
                         </div>
                     </div>
                 `;
+            }).join("");
+        }
+
+        function readImage(file) {
+            return new Promise((resolve) => {
+                if (!file) return resolve("");
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement("canvas");
+                        const maxW = 500;
+                        const scale = maxW / img.width;
+                        canvas.width = maxW;
+                        canvas.height = img.height * scale;
+                        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+                        resolve(canvas.toDataURL("image/jpeg", 0.7));
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
             });
         }
 
-        function filterProducts(cat, btn) {
-            currentFilter = cat;
-            document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            renderProducts();
-        }
+        async function saveProductToGitHub() {
+            const token = document.getElementById("gh-token").value.trim();
+            const name = document.getElementById("p-name").value.trim();
+            const category = document.getElementById("p-cat").value;
+            const price = document.getElementById("p-price").value.trim();
+            const oldPrice = document.getElementById("p-old-price").value.trim();
+            const desc = document.getElementById("p-desc").value.trim();
+            const shadesRaw = document.getElementById("p-shades").value.trim();
+            const imgFile = document.getElementById("p-img-file").files[0];
 
-        function addToCart(id) {
-            const item = products.find(p => p.id === id);
-            cart.push(item);
-            updateCartUI();
-        }
+            if (!token || !name || !price) return alert("من فضلك أدخلي مفتاح GitHub واسم المنتج والسعر!");
+            localStorage.setItem("gh_token", token);
 
-        function updateCartUI() {
-            document.getElementById('cart-count').innerText = cart.length;
-            const total = cart.reduce((sum, item) => sum + Number(item.price), 0);
-            document.getElementById('cart-total').innerText = total;
-        }
+            const btn = document.getElementById("save-btn");
+            btn.innerText = "جاري الحفظ...";
+            btn.disabled = true;
 
-        function orderWhatsApp() {
-            if (cart.length === 0) return alert("السلة فارغة! اختاري منتجات أولاً.");
-            let msg = "أهلاً Nam Nam Store، أريد طلب المنتجات التالية:%0A";
-            cart.forEach((item, i) => {
-                msg += `${i + 1}- ${item.name} (${item.price} ج.م)%0A`;
-            });
-            const total = cart.reduce((sum, item) => sum + Number(item.price), 0);
-            msg += `%0Aالإجمالي: ${total} ج.م`;
-            window.open(`https://wa.me{WHATSAPP_NUMBER}?text=${msg}`, '_blank');
-        }
+            const imageBase64 = await readImage(imgFile);
+            const shades = shadesRaw ? shadesRaw.split(/[,،]/).map(s => s.trim()).filter(Boolean) : [];
 
-        // وظائف لوحة الإدارة
-        function addNewProduct() {
-            const name = document.getElementById('p-name').value.trim();
-            const category = document.getElementById('p-cat').value;
-            const price = document.getElementById('p-price').value.trim();
-            const img = document.getElementById('p-img').value.trim();
-
-            if (!name || !price) return alert("من فضلك اكتبي اسم المنتج والسعر!");
-
-            products.push({
+            products.unshift({
                 id: Date.now(),
-                name: name,
-                category: category,
+                name,
+                category,
                 price: Number(price),
-                img: img
+                oldPrice: oldPrice ? Number(oldPrice) : null,
+                desc,
+                shades,
+                image: imageBase64
             });
 
-            document.getElementById('p-name').value = '';
-            document.getElementById('p-price').value = '';
-            document.getElementById('p-img').value = '';
+            await pushToGitHub(token);
+            btn.innerText = "💾 حفظ ونشر المنتج في المتجر";
+            btn.disabled = false;
 
-            renderProducts();
-            renderAdminList();
+            document.getElementById("p-name").value = "";
+            document.getElementById("p-price").value = "";
+            document.getElementById("p-old-price").value = "";
+            document.getElementById("p-desc").value = "";
+            document.getElementById("p-shades").value = "";
+            document.getElementById("p-img-file").value = "";
         }
 
-        function deleteProduct(id) {
+        async function deleteProduct(id) {
+            const token = document.getElementById("gh-token").value.trim();
+            if (!token) return alert("أدخلي مفتاح GitHub أولاً للحذف!");
+            if (!confirm("هل أنتِ متأكدة من حذف هذا المنتج؟")) return;
             products = products.filter(p => p.id !== id);
-            renderProducts();
-            renderAdminList();
+            await pushToGitHub(token);
+        }
+
+        async function pushToGitHub(token) {
+            try {
+                const apiUrl = `https://github.com{OWNER}/${REPO}/contents/${FILE_PATH}`;
+                let currentSha = undefined;
+
+                const getRes = await fetch(`${apiUrl}?t=${Date.now()}`, {
+                    headers: { Authorization: `token ${token}` },
+                    cache: "no-store"
+                });
+                if (getRes.ok) {
+                    const getData = await getRes.json();
+                    currentSha = getData.sha;
+                }
+
+                const content = btoa(unescape(encodeURIComponent(JSON.stringify(products, null, 2))));
+                const res = await fetch(apiUrl, {
+                    method: "PUT",
+                    headers: {
+                        Authorization: `token ${token}`,
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        message: "تحديث منتجات المتجر",
+                        content: content,
+                        sha: currentSha
+                    })
+                });
+
+                if (res.ok) {
+                    alert("تم الحفظ والنشر بنجاح! سيظهر الآن عند كل الزوار ✅");
+                    renderProducts();
+                    renderAdminList();
+                } else {
+                    alert("فشل الحفظ! تأكدي من صحة مفتاح GitHub (Token).");
+                }
+            } catch (e) {
+                alert("حدث خطأ في الاتصال بالإنترنت!");
+            }
         }
 
         function renderAdminList() {
-            const list = document.getElementById('admin-products-list');
-            list.innerHTML = '';
-            products.forEach(p => {
-                list.innerHTML += `
-                    <div class="admin-item">
-                        <span><strong>[${p.category}]</strong> ${p.name} - ${p.price} ج.م</span>
-                        <button class="del-btn" onclick="deleteProduct(${p.id})">حذف</button>
-                    </div>
-                `;
-            });
+            const container = document.getElementById("admin-products");
+            container.innerHTML = products.map(p => `
+                <div class="admin-list-item">
+                    <span><strong>[${p.category}]</strong> ${p.name} (${p.price} ج.م)</span>
+                    <button class="btn-del" onclick="deleteProduct(${p.id})">حذف</button>
+                </div>
+            `).join("");
         }
 
-        function generateCode() {
-            const code = `let products = ${JSON.stringify(products, null, 4)};`;
-            const out = document.getElementById('code-output');
-            out.value = code;
-            out.select();
-            document.execCommand('copy');
-            alert("تم نسخ كود المنتجات المحدث! اذهبي لملف index.html في GitHub واستبدلي السطر القديم بهذا الكود.");
+        function addToCart(id) {
+            const p = products.find(x => x.id === id);
+            const shadeEl = document.getElementById(`shade-${id}`);
+            const chosenShade = shadeEl ? ` (${shadeEl.value})` : "";
+            cart.push({ name: p.name + chosenShade, price: p.price });
+            document.getElementById("cart-count").innerText = cart.length;
+            document.getElementById("cart-total").innerText = cart.reduce((s, i) => s + i.price, 0);
         }
 
-        // تشغيل المتجر عند الفتح
-        renderProducts();
+        async function sendInstagram() {
+            if (cart.length === 0) return alert("السلة فارغة! اختاري منتجات أولاً.");
+            let text = "أهلاً Nam Nam 🌸، أريد طلب:\n";
+            cart.forEach((item, i) => text += `${i + 1}- ${item.name} (${item.price} ج.م)\n`);
+            text += `\nالإجمالي: ${cart.reduce((s, i) => s + i.price, 0)} ج.م`;
+
+            try {
+                await navigator.clipboard.writeText(text);
+            } catch (err) {
+                const temp = document.createElement("textarea");
+                temp.value = text;
+                document.body.appendChild(temp);
+                temp.select();
+                document.execCommand("copy");
+                document.body.removeChild(temp);
+            }
+
+            alert("✅ تم نسخ تفاصيل طلبك بنجاح!\n\nسيتم تحويلك الآن إلى حسابنا على إنستجرام، فقط قومي بلصق الرسالة (Paste) في المحادثة وإرسالها.");
+            window.open(`https://ig.me{INSTAGRAM_USERNAME}`, "_blank");
+        }
+
+        loadProducts();
     </script>
 </body>
 </html>
