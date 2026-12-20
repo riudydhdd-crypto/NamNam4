@@ -21,9 +21,9 @@
         .marquee-content { display: inline-block; animation: marquee 18s linear infinite; }
         @keyframes marquee { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
 
-        header { background-color: var(--light-pink); padding: 15px 20px; border-bottom: 2px solid var(--soft-pink); position: sticky; top: 0; z-index: 900; display: flex; justify-content: space-between; align-items: center; }
+        header { background-color: var(--light-pink); padding: 15px 20px; border-bottom: 2px solid var(--soft-pink); position: sticky; top: 0; z-index: 900; display: flex; justify-content: space-between; align-items: center; user-select: none; }
         .brand-logo { font-size: 1.8rem; font-weight: 800; color: var(--deep-pink); cursor: pointer; }
-        .admin-btn { background: var(--white); color: var(--deep-pink); border: 1.5px solid var(--main-pink); padding: 6px 14px; border-radius: 20px; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+        .admin-btn { display: none; background: var(--white); color: var(--deep-pink); border: 1.5px solid var(--main-pink); padding: 6px 14px; border-radius: 20px; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
 
         .search-section { background: var(--white); padding: 12px 15px 6px; }
         .search-box { max-width: 1050px; margin: 0 auto; position: relative; }
@@ -82,8 +82,8 @@
     </div>
 
     <header>
-        <div class="brand-logo" onclick="showHome()">🌸 Nam Nam</div>
-        <button class="admin-btn" onclick="toggleAdmin()">🔒 إدارة المتجر</button>
+        <div class="brand-logo" onclick="handleLogoTap()">🌸 Nam Nam</div>
+        <button class="admin-btn" id="secret-admin-btn" onclick="toggleAdmin()">🔒 إدارة المتجر</button>
     </header>
 
     <div class="search-section">
@@ -101,6 +101,7 @@
         <button class="cat-pill" onclick="filterCat('Bride Box', this)">Bride Box</button>
         <button class="cat-pill" onclick="filterCat('Skin Care', this)">Skin Care</button>
         <button class="cat-pill" onclick="filterCat('Tools', this)">Tools</button>
+        <button class="cat-pill" onclick="filterCat('Perfume', this)">Perfume</button>
     </div>
 
     <div id="home-view" class="container">
@@ -129,6 +130,7 @@
                         <option value="Bride Box">Bride Box</option>
                         <option value="Skin Care">Skin Care</option>
                         <option value="Tools">Tools</option>
+                        <option value="Perfume">Perfume</option>
                     </select>
                 </div>
                 <div class="form-group"><label>السعر (ج.م):</label><input type="number" id="p-price" placeholder="280"></div>
@@ -205,6 +207,18 @@
             { id: 2, name: "ماسكارا شيجلام", cat: "Makeup", price: 290, oldPrice: 350, desc: "ماسكارا لتكثيف وتطويل الرموش.", shades: ["أسود"], images: [fallbackImg] }
         ];
         let fileSha = null, cart = [], currentCat = 'All', isAdmin = false, selectedShade = '';
+
+        let logoTaps = 0, logoTimer;
+        function handleLogoTap() {
+            showHome();
+            logoTaps++;
+            clearTimeout(logoTimer);
+            logoTimer = setTimeout(() => { logoTaps = 0; }, 1500);
+            if (logoTaps >= 5) {
+                logoTaps = 0;
+                toggleAdmin();
+            }
+        }
 
         async function loadFromGitHub() {
             try {
@@ -405,24 +419,39 @@
 
         function openCheckout() {
             document.getElementById('modal-cart').innerHTML = cart.map((i, idx) => `
-                <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #ffb6c1;font-size:0.88rem;">
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #ffb6c1;font-size:0.88rem;">
                     <span>${i.name} ${i.shade ? '('+i.shade+')' : ''} × ${i.qty}</span>
-                    <span><b>${i.price*i.qty} ج.م</b> <button onclick="cart.splice(${idx},1);updateCart();openCheckout();" style="background:#e84393;color:white;border:none;border-radius:5px;padding:1px 6px;">×</button></span>
+                    <span><b>${i.price*i.qty} ج.م</b> <button onclick="cart.splice(${idx},1);updateCart();if(cart.length===0)closeCheckout();else openCheckout();" style="background:#ff2e63;color:white;border:none;border-radius:6px;padding:2px 7px;margin-right:4px;cursor:pointer;">×</button></span>
                 </div>
             `).join('');
             document.getElementById('checkout-modal').style.display = 'flex';
         }
 
-        function closeCheckout() { document.getElementById('checkout-modal').style.display = 'none'; }
+        function closeCheckout() {
+            document.getElementById('checkout-modal').style.display = 'none';
+        }
 
         function sendOrder(e) {
             e.preventDefault();
+            if (cart.length === 0) return;
+            const name = document.getElementById('u-name').value.trim();
+            const phone = document.getElementById('u-phone').value.trim();
+            const gov = document.getElementById('u-gov').value.trim();
+            const addr = document.getElementById('u-addr').value.trim();
             const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
-            const lines = cart.map((i, n) => `${n+1}. ${i.name}${i.shade ? ' ('+i.shade+')' : ''} × ${i.qty} = ${i.price*i.qty} ج.م`).join('\n');
-            const msg = `🌸 طلب جديد من متجر Nam Nam 🌸\n${lines}\n💰 الإجمالي: ${total} ج.م\n👤 الاسم: ${document.getElementById('u-name').value}\n📱 الموبايل: ${document.getElementById('u-phone').value}\n📍 المحافظة: ${document.getElementById('u-gov').value}\n🏠 العنوان: ${document.getElementById('u-addr').value}`;
-            if (navigator.clipboard) navigator.clipboard.writeText(msg).catch(()=>{});
-            alert('تم نسخ تفاصيل طلبك ✅ سيتم تحويلك لحساب المتجر على إنستجرام، فقط اضغطي "لصق" وأرسلي الرسالة.');
-            window.location.href = IG_LINK;
+
+            let orderText = `🌸 طلب جديد من متجر Nam Nam 🌸\n\n`;
+            orderText += `👤 الاسم: ${name}\n📱 الموبايل: ${phone}\n📍 المحافظة: ${gov}\n🏠 العنوان: ${addr}\n\n🛍️ المنتجات:\n`;
+            cart.forEach((i, idx) => {
+                orderText += `${idx + 1}- ${i.name} ${i.shade ? '('+i.shade+')' : ''} × ${i.qty} = ${i.price * i.qty} ج.م\n`;
+            });
+            orderText += `\n💰 الإجمالي: ${total} ج.م`;
+
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(orderText).catch(() => {});
+            }
+            alert("تم نسخ تفاصيل طلبك بنجاح ✅ سيتم توجيهك الآن لصفحة الإنستجرام، فقط اضغطي لصق (Paste) وأرسلي الرسالة 🌸");
+            window.open(IG_LINK, '_blank');
         }
 
         loadFromGitHub();
