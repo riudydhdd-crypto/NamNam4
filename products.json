@@ -20,21 +20,6 @@
     ]
   },
   {
-    "id": 1,
-    "name": "محدد شفاه رير بيوتي",
-    "cat": "Best Seller",
-    "price": 220,
-    "oldPrice": 280,
-    "desc": "محدد شفاه كريمي ناعم وثابت طوال اليوم.",
-    "shades": [
-      "Wise",
-      "Humble"
-    ],
-    "images": [
-      "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='400' height='400'><rect width='400' height='400' fill='%23ffe4ee'/><text x='50%' y='50%' font-size='26' fill='%23e84393' text-anchor='middle' dy='.3em'>🌸 Nam Nam</text></svg>"
-    ]
-  },
-  {
     "id": 2,
     "name": "ماسكارا شيجلام",
     "cat": "Makeup",
