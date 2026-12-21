@@ -1,9 +1,11 @@
-
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Nam Nam | متجر مستحضرات التجميل</title>
+    <script src="https://gstatic.com"></script>
+    <script src="https://gstatic.com"></script>
     <style>
         :root {
             --main-pink: #ff69b4;
@@ -23,7 +25,6 @@
 
         header { background-color: var(--light-pink); padding: 15px 20px; border-bottom: 2px solid var(--soft-pink); position: sticky; top: 0; z-index: 900; display: flex; justify-content: space-between; align-items: center; user-select: none; }
         .brand-logo { font-size: 1.8rem; font-weight: 800; color: var(--deep-pink); cursor: pointer; }
-        .admin-btn { display: none; background: var(--white); color: var(--deep-pink); border: 1.5px solid var(--main-pink); padding: 6px 14px; border-radius: 20px; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
 
         .search-section { background: var(--white); padding: 12px 15px 6px; }
         .search-box { max-width: 1050px; margin: 0 auto; position: relative; }
@@ -83,7 +84,6 @@
 
     <header>
         <div class="brand-logo" onclick="handleLogoTap()">🌸 Nam Nam</div>
-        <button class="admin-btn" id="secret-admin-btn" onclick="toggleAdmin()">🔒 إدارة المتجر</button>
     </header>
 
     <div class="search-section">
@@ -111,7 +111,7 @@
         </div>
 
         <div class="admin-panel" id="admin-panel">
-            <h3 style="color:var(--deep-pink);margin-bottom:10px;">⚙️ إضافة منتج جديد (يُحفظ فوراً في قاعدة البيانات لكل الناس ✅)</h3>
+            <h3 style="color:var(--deep-pink);margin-bottom:10px;">⚙️ إضافة منتج جديد (يُحفظ فوراً لكل الناس ✅)</h3>
             <div class="form-grid">
                 <div class="form-group"><label>اسم المنتج:</label><input type="text" id="p-name" placeholder="مثال: ماسكارا شيجلام"></div>
                 <div class="form-group"><label>القسم:</label>
@@ -188,55 +188,49 @@
         </div>
     </div>
 
-    <script type="module">
-        import { initializeApp } from "https://gstatic.com";
-        import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, query, orderBy } from "https://gstatic.com";
-
+    <script>
         const firebaseConfig = {
             apiKey: "AIzaSyDsNCk2ogpB4abUOVCtya4bCJTFeL3Q-4I",
-            authDomain: "namnam-d49cc.firebaseapp.com",
+            authDomain: "firebaseapp.com",
             projectId: "namnam-d49cc",
             storageBucket: "namnam-d49cc.firebasestorage.app",
             messagingSenderId: "251668473571",
-            appId: "1:251668473571:web:b06deefec25f1aeb8d87d6",
-            measurementId: "G-8G1VQ7V359"
+            appId: "1:251668473571:web:b06deefec25f1aeb8d87d6"
         };
 
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
-        const productsCol = collection(db, "products");
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const productsCol = db.collection("products");
 
         const ADMIN_PASS = "2026";
         const IG_LINK = "https://ig.me";
         const fallbackImg = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='400' height='400'><rect width='400' height='400' fill='%23ffe4ee'/><text x='50%' y='50%' font-size='26' fill='%23e84393' text-anchor='middle' dy='.3em'>🌸 Nam Nam</text></svg>";
 
-        let products = [];
-        let cart = [], currentCat = 'All', isAdmin = false, selectedShade = '';
+        let products = [], cart = [], currentCat = 'All', isAdmin = false, selectedShade = '';
 
         let logoTaps = 0, logoTimer;
-        window.handleLogoTap = function() {
-            window.showHome();
+        function handleLogoTap() {
+            showHome();
             logoTaps++;
             clearTimeout(logoTimer);
-            logoTimer = setTimeout(() => { logoTaps = 0; }, 1500);
+            logoTimer = setTimeout(() => { logoTaps = 0; }, 2000);
             if (logoTaps >= 5) {
                 logoTaps = 0;
-                window.toggleAdmin();
+                toggleAdmin();
             }
-        };
+        }
 
         async function loadFromFirebase() {
             try {
-                const q = query(productsCol, orderBy("createdAt", "desc"));
-                const snapshot = await getDocs(q);
+                const snapshot = await productsCol.orderBy("createdAt", "desc").get();
                 products = snapshot.docs.map(d => ({ docId: d.id, ...d.data() }));
             } catch (e) {
-                console.error("Error loading:", e);
+                console.log(e);
             }
-            window.applyFilters();
+            applyFilters();
         }
 
-        window.toggleAdmin = function() {
+        function toggleAdmin() {
             if (!isAdmin) {
                 const p = prompt("أدخلي كلمة سر الإدارة 🔒:");
                 if (p !== ADMIN_PASS) { if (p !== null) alert("كلمة السر خطأ"); return; }
@@ -244,7 +238,7 @@
             isAdmin = !isAdmin;
             document.getElementById('admin-panel').style.display = isAdmin ? 'block' : 'none';
             document.body.classList.toggle('admin-mode', isAdmin);
-        };
+        }
 
         function compressImg(file) {
             return new Promise(resolve => {
@@ -264,7 +258,7 @@
             });
         }
 
-        window.addNewProduct = async function() {
+        async function addNewProduct() {
             const name = document.getElementById('p-name').value.trim();
             const cat = document.getElementById('p-cat').value;
             const price = Number(document.getElementById('p-price').value);
@@ -275,18 +269,16 @@
             const btn = document.getElementById('publish-btn');
 
             if (!name || !price) return alert("اكتبي اسم المنتج والسعر.");
-            btn.disabled = true; btn.innerText = "⏳ جاري الحفظ في قاعدة البيانات...";
+            btn.disabled = true; btn.innerText = "⏳ جاري الحفظ...";
 
             try {
                 let imgs = [fallbackImg];
                 if (files && files.length > 0) {
                     imgs = await Promise.all(Array.from(files).slice(0, 3).map(f => compressImg(f)));
                 }
-
-                await addDoc(productsCol, {
+                await productsCol.add({
                     name, cat, price, oldPrice, desc, shades, images: imgs, createdAt: Date.now()
                 });
-
                 await loadFromFirebase();
                 document.getElementById('p-name').value = '';
                 document.getElementById('p-price').value = '';
@@ -296,20 +288,16 @@
                 document.getElementById('p-files').value = '';
                 alert("تم حفظ ونشر المنتج بنجاح 🌸 ولن يختفي أبداً!");
             } catch (e) {
-                alert("حدث خطأ أثناء الحفظ: " + e.message);
+                alert("خطأ: " + e.message);
             }
             btn.disabled = false; btn.innerText = "➕ إضافة ونشر المنتج لكل الناس فوراً";
-        };
+        }
 
-        window.deleteProduct = async function(docId) {
-            if (!confirm("مسح هذا المنتج نهائياً من المتجر؟")) return;
-            try {
-                await deleteDoc(doc(db, "products", docId));
-                await loadFromFirebase();
-            } catch (e) {
-                alert("تعذر المسح: " + e.message);
-            }
-        };
+        async function deleteProduct(docId) {
+            if (!confirm("مسح هذا المنتج نهائياً؟")) return;
+            await productsCol.doc(docId).delete();
+            await loadFromFirebase();
+        }
 
         function render(list) {
             const grid = document.getElementById('products-grid');
@@ -338,19 +326,19 @@
             `).join('');
         }
 
-        window.filterCat = function(cat, btn) {
+        function filterCat(cat, btn) {
             currentCat = cat;
             document.querySelectorAll('.cat-pill').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
-            window.showHome(); window.applyFilters();
-        };
+            showHome(); applyFilters();
+        }
 
-        window.applyFilters = function() {
+        function applyFilters() {
             const q = document.getElementById('search-input').value.trim().toLowerCase();
             render(products.filter(p => (currentCat === 'All' || p.cat === currentCat) && p.name.toLowerCase().includes(q)));
-        };
+        }
 
-        window.openProduct = function(docId) {
+        function openProduct(docId) {
             const p = products.find(x => x.docId === docId);
             if (!p) return;
             selectedShade = (p.shades && p.shades[0]) || '';
@@ -365,22 +353,22 @@
 
             document.getElementById('f-thumbs').innerHTML = (p.images && p.images.length > 1) ? p.images.map(src => `<img src="${src}" class="thumb-img" onclick="document.getElementById('f-img').src='${src}'">`).join('') : '';
             document.getElementById('f-shades-box').innerHTML = (p.shades && p.shades.length) ? '<strong>الدرجات:</strong><br>' + p.shades.map((s, i) => `<button class="shade-btn ${i===0?'selected':''}" onclick="selectShade(this,'${s}')">${s}</button>`).join('') : '';
-            document.getElementById('f-add-btn').onclick = () => window.addCart(docId, selectedShade);
+            document.getElementById('f-add-btn').onclick = () => addCart(docId, selectedShade);
             window.scrollTo(0, 0);
-        };
+        }
 
-        window.selectShade = function(btn, s) {
+        function selectShade(btn, s) {
             selectedShade = s;
             document.querySelectorAll('.shade-btn').forEach(b => b.classList.remove('selected'));
             btn.classList.add('selected');
-        };
+        }
 
-        window.showHome = function() {
+        function showHome() {
             document.getElementById('full-product-page').style.display = 'none';
             document.getElementById('home-view').style.display = 'block';
-        };
+        }
 
-        window.addCart = function(docId, shade = '') {
+        function addCart(docId, shade = '') {
             const p = products.find(x => x.docId === docId);
             if (!p) return;
             const sh = shade || (p.shades && p.shades[0]) || '';
@@ -388,7 +376,7 @@
             if (found) found.qty++;
             else cart.push({ name: p.name, price: p.price, qty: 1, shade: sh });
             updateCart();
-        };
+        }
 
         function updateCart() {
             const count = cart.reduce((s, i) => s + i.qty, 0);
@@ -398,22 +386,22 @@
             document.getElementById('c-btn').disabled = count === 0;
         }
 
-        window.openCheckout = function() {
+        function openCheckout() {
             document.getElementById('modal-cart').innerHTML = cart.map(i => `<div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:0.9rem;"><span>${i.name} ${i.shade ? '('+i.shade+')' : ''} × ${i.qty}</span><strong>${i.price * i.qty} ج.م</strong></div>`).join('') + `<hr style="margin:6px 0;border:1px solid var(--soft-pink);"><div style="text-align:left;font-weight:800;color:var(--deep-pink);">الإجمالي: ${cart.reduce((s,i)=>s+i.price*i.qty,0)} ج.م</div>`;
             document.getElementById('checkout-modal').style.display = 'flex';
-        };
+        }
 
-        window.closeCheckout = function() {
+        function closeCheckout() {
             document.getElementById('checkout-modal').style.display = 'none';
-        };
+        }
 
-        window.sendOrder = function(e) {
+        function sendOrder(e) {
             e.preventDefault();
             const msg = `🌸 طلب جديد من Nam Nam 🌸\nالاسم: ${document.getElementById('u-name').value}\nالموبايل: ${document.getElementById('u-phone').value}\nالمحافظة: ${document.getElementById('u-gov').value}\nالعنوان: ${document.getElementById('u-addr').value}\n\nالمنتجات:\n` + cart.map(i => `- ${i.name} ${i.shade ? '('+i.shade+')' : ''} × ${i.qty} = ${i.price*i.qty} ج.م`).join('\n') + `\n\nالإجمالي: ${cart.reduce((s,i)=>s+i.price*i.qty,0)} ج.م`;
             navigator.clipboard?.writeText(msg);
             alert("تم نسخ تفاصيل طلبك! سيتم تحويلك لإنستجرام الآن للصق الرسالة وإرسالها ✨");
             window.open(IG_LINK, '_blank');
-        };
+        }
 
         loadFromFirebase();
     </script>
