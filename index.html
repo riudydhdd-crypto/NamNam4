@@ -4,8 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Nam Nam | متجر مستحضرات التجميل</title>
-    <script src="https://gstatic.com"></script>
-    <script src="https://gstatic.com"></script>
     <style>
         :root {
             --main-pink: #ff69b4;
@@ -164,6 +162,7 @@
     <footer>
         <div class="brand-logo" style="font-size:1.4rem;">🌸 Nam Nam</div>
         <p style="color:var(--deep-pink);font-weight:700;margin-top:6px;">🚚 التسليم خلال 3 - 5 أيام عمل • الدفع عند الاستلام</p>
+        <button onclick="toggleAdmin()" style="margin-top:12px;background:transparent;border:none;color:#d68aa8;font-size:0.75rem;cursor:pointer;">🔒 الإدارة</button>
     </footer>
 
     <div class="cart-bar">
@@ -189,23 +188,11 @@
     </div>
 
     <script>
-        const firebaseConfig = {
-            apiKey: "AIzaSyDsNCk2ogpB4abUOVCtya4bCJTFeL3Q-4I",
-            authDomain: "firebaseapp.com",
-            projectId: "namnam-d49cc",
-            storageBucket: "namnam-d49cc.firebasestorage.app",
-            messagingSenderId: "251668473571",
-            appId: "1:251668473571:web:b06deefec25f1aeb8d87d6"
-        };
-
-        firebase.initializeApp(firebaseConfig);
-        const db = firebase.firestore();
-        const productsCol = db.collection("products");
-
         const ADMIN_PASS = "2026";
-        const IG_LINK = "https://ig.me";
+        const IG_LINK = ["https", "://", "ig", ".me/m/", "nam_nam.43"].join("");
         const fallbackImg = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='400' height='400'><rect width='400' height='400' fill='%23ffe4ee'/><text x='50%' y='50%' font-size='26' fill='%23e84393' text-anchor='middle' dy='.3em'>🌸 Nam Nam</text></svg>";
 
+        let db = null, productsCol = null;
         let products = [], cart = [], currentCat = 'All', isAdmin = false, selectedShade = '';
 
         let logoTaps = 0, logoTimer;
@@ -220,16 +207,6 @@
             }
         }
 
-        async function loadFromFirebase() {
-            try {
-                const snapshot = await productsCol.orderBy("createdAt", "desc").get();
-                products = snapshot.docs.map(d => ({ docId: d.id, ...d.data() }));
-            } catch (e) {
-                console.log(e);
-            }
-            applyFilters();
-        }
-
         function toggleAdmin() {
             if (!isAdmin) {
                 const p = prompt("أدخلي كلمة سر الإدارة 🔒:");
@@ -238,6 +215,51 @@
             isAdmin = !isAdmin;
             document.getElementById('admin-panel').style.display = isAdmin ? 'block' : 'none';
             document.body.classList.toggle('admin-mode', isAdmin);
+            if (isAdmin) window.scrollTo(0, 0);
+        }
+
+        function loadScript(src) {
+            return new Promise((resolve, reject) => {
+                const s = document.createElement('script');
+                s.src = src;
+                s.onload = resolve;
+                s.onerror = reject;
+                document.head.appendChild(s);
+            });
+        }
+
+        async function initStore() {
+            const base = ["https", "://www.", "gstatic", ".com/firebasejs/10.12.2/"].join("");
+            try {
+                await loadScript(base + "firebase-app-compat.js");
+                await loadScript(base + "firebase-firestore-compat.js");
+
+                firebase.initializeApp({
+                    apiKey: "AIzaSyDsNCk2ogpB4abUOVCtya4bCJTFeL3Q-4I",
+                    authDomain: ["namnam-d49cc", ".firebaseapp", ".com"].join(""),
+                    projectId: "namnam-d49cc",
+                    storageBucket: "namnam-d49cc.firebasestorage.app",
+                    messagingSenderId: "251668473571",
+                    appId: "1:251668473571:web:b06deefec25f1aeb8d87d6"
+                });
+
+                db = firebase.firestore();
+                productsCol = db.collection("products");
+                await loadFromFirebase();
+            } catch (e) {
+                document.getElementById('products-grid').innerHTML = `<p style="text-align:center;color:#e84393;grid-column:1/-1;padding:20px;">تعذر الاتصال بقاعدة البيانات، تأكدي من الإنترنت وأعيدي تحميل الصفحة 🌸</p>`;
+            }
+        }
+
+        async function loadFromFirebase() {
+            if (!productsCol) return;
+            try {
+                const snapshot = await productsCol.orderBy("createdAt", "desc").get();
+                products = snapshot.docs.map(d => ({ docId: d.id, ...d.data() }));
+            } catch (e) {
+                console.log(e);
+            }
+            applyFilters();
         }
 
         function compressImg(file) {
@@ -259,6 +281,7 @@
         }
 
         async function addNewProduct() {
+            if (!productsCol) return alert("انتظري ثانية حتى يكتمل الاتصال بقاعدة البيانات.");
             const name = document.getElementById('p-name').value.trim();
             const cat = document.getElementById('p-cat').value;
             const price = Number(document.getElementById('p-price').value);
@@ -403,7 +426,7 @@
             window.open(IG_LINK, '_blank');
         }
 
-        loadFromFirebase();
+        initStore();
     </script>
 </body>
 </html>
